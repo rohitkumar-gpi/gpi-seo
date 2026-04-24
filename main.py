@@ -11,6 +11,7 @@ selection = st.sidebar.radio("Select a Tool", [
     "Sitemap Extractor", 
     "Redirect Checker", 
     "Bulk Status Checker", # New Tool
+    "AI Content Detector", # New selection
     "Bond Calculator"
 ])
 
@@ -33,4 +34,8 @@ elif selection == "Bulk Status Checker":
 
 elif selection == "Bond Calculator":
     with open("bond-calculator.py", encoding="utf-8") as f:
+        exec(f.read())
+        
+elif selection == "AI Content Detector":
+    with open("ai_detector.py", encoding="utf-8") as f:
         exec(f.read())

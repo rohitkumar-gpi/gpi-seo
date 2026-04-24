@@ -1,0 +1,66 @@
+3. Install Dependencies
+Install all required libraries using pip:
+
+Bash
+pip install -r requirements.txt
+4. Launch the Dashboard
+Run the main Streamlit application:
+
+Bash
+streamlit run main.py
+
+Tool Name,Description
+AI Content Detector,Analyzes text for AI predictability and SEO friendliness.
+Bond Calculator,Calculates yields and returns for fixed-income assets.
+Sitemap Extractor,Crawls and extracts all URLs from a given sitemap.
+Redirect Checker,Identifies 301/302 redirect chains for SEO audits.
+Bulk Status Checker,"Checks HTTP status codes (200, 404, etc.) for URL lists."
+
+
+
+Tech Stack
+Frontend: Streamlit
+
+AI/NLP: Hugging Face Transformers (RoBERTa), NLTK
+
+Data: Pandas, Scikit-learn
+
+Network: Requests
+
+
+---
+
+### Step 3: Push to GitHub (The Git Commands)
+Since you've already initialized Git, follow these steps in your PowerShell to upload the code:
+
+1. **Stage your files:**
+   ```powershell
+   git add .
+Commit your changes:
+
+PowerShell
+git commit -m "Initial commit: Added all tools, README, and requirements"
+Link to GitHub (If you haven't already created the repo on GitHub.com):
+
+Go to GitHub, create a new repository named gpi-tools.
+
+Copy the URL (e.g., https://github.com/username/gpi-tools.git).
+
+PowerShell
+git remote add origin https://github.com/YOUR_USERNAME/gpi-tools.git
+git branch -M main
+git push -u origin main
+Pro-Tip: The .gitignore File
+To keep your GitHub clean, you should also create a file named .gitignore and add these lines. This prevents unnecessary "junk" files (like Python cache) from being uploaded.
+
+Plaintext
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual Environment
+venv/
+.env
+
+# NLTK data
+nltk_data
