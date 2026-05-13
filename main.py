@@ -1,41 +1,44 @@
 import streamlit as st
 
-# --- Page Configuration ---
-st.set_page_config(page_title="GPI Multi-Tool Dashboard", layout="wide")
+# --- 1. Page Configuration ---
+st.set_page_config(
+    page_title="GPI Internal Tool Suite",
+    page_icon="🛠️",
+    layout="wide"
+)
 
-# --- Sidebar Navigation ---
-st.sidebar.title("🛠️ GPI Tool Suite")
+# --- 2. Define the Pages ---
+# We map your existing filenames to professional titles and icons.
+# Make sure these files exist in the same folder as main.py.
+pages = {
+    "Content & SEO": [
+        st.Page("ai_detector.py", title="Ultimate Content Auditor", icon="🎯"),
+        st.Page("schema_generator.py", title="Smart Schema Generator", icon="🏗️"),
+    ],
+    "Fixed Income Tools": [
+        st.Page("bond-calculator.py", title="Bond Yield Calculator", icon="📈"),
+    ],
+    "Technical SEO": [
+        st.Page("sitemap_tool.py", title="Sitemap Extractor", icon="🕸️"),
+        st.Page("status_checker.py", title="Bulk Status Checker", icon="🚦"),
+        st.Page("redirection-checker.py", title="Redirect Chain Checker", icon="🔄"),
+    ]
+}
 
-# Added "Bulk Status Checker" to the selection list
-selection = st.sidebar.radio("Select a Tool", [
-    "Sitemap Extractor", 
-    "Redirect Checker", 
-    "Bulk Status Checker", # New Tool
-    "AI Content Detector", # New selection
-    "Bond Calculator"
-])
-
+# --- 3. Sidebar Brand Header ---
+st.sidebar.image("https://d2tfvseypdp8pf.cloudfront.net/assets/img/logo.svg", width=180)
+st.sidebar.markdown("### GPI Tool Suite")
 st.sidebar.divider()
-st.sidebar.info("Select a tool above to switch instantly.")
 
-# --- Logic with UTF-8 Encoding Fix ---
-if selection == "Sitemap Extractor":
-    with open("sitemap_tool.py", encoding="utf-8") as f:
-        exec(f.read())
+# --- 4. Initialize Modern Navigation ---
+# This replaces the radio button + exec() logic entirely.
+pg = st.navigation(pages)
 
-elif selection == "Redirect Checker":
-    with open("redirection-checker.py", encoding="utf-8") as f:
-        exec(f.read())
+# --- 5. Global Sidebar Footer ---
+with st.sidebar:
+    st.sidebar.divider()
+    st.caption("🚀 **GPI Tech Stack 2026**")
+    st.caption("Built with Gemini 3 & RoBERTa")
 
-# --- Integration for the New Tool ---
-elif selection == "Bulk Status Checker":
-    with open("status_checker.py", encoding="utf-8") as f:
-        exec(f.read())
-
-elif selection == "Bond Calculator":
-    with open("bond-calculator.py", encoding="utf-8") as f:
-        exec(f.read())
-        
-elif selection == "AI Content Detector":
-    with open("ai_detector.py", encoding="utf-8") as f:
-        exec(f.read())
+# --- 6. Run the selected page ---
+pg.run()
