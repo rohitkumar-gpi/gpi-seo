@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoldenPi Blog Compliance Checker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: hsl(224, 71%, 4%);
+      --bg-card: hsl(222, 47%, 9%);
+      --bg-card-hover: hsl(223, 47%, 12%);
+      --bg-input: hsl(222, 35%, 15%);
+      --bg-panel: hsl(222, 40%, 7%);
+      --border-color: hsla(217, 30%, 60%, 0.12);
+      --border-active: hsla(263, 70%, 60%, 0.4);
+      --text-primary: hsl(210, 40%, 98%);
+      --text-secondary: hsl(215, 20%, 75%);
+      --text-muted: hsl(215, 15%, 50%);
+      --green: hsl(142, 76%, 40%);
+      --green-glow: hsla(142, 76%, 40%, 0.15);
+      --red: hsl(0, 84%, 60%);
+      --red-glow: hsla(0, 84%, 60%, 0.15);
+      --amber: hsl(38, 92%, 50%);
+      --amber-glow: hsla(38, 92%, 50%, 0.15);
+      --blue: hsl(213, 94%, 65%);
+      --blue-glow: hsla(213, 94%, 65%, 0.12);
+      --purple: hsl(263, 70%, 60%);
+      --purple-glow: hsla(263, 70%, 50%, 0.2);
+      --grad-hero: linear-gradient(135deg, hsl(263, 70%, 55%) 0%, hsl(280, 80%, 45%) 50%, hsl(310, 85%, 45%) 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      background-image:
+        radial-gradient(circle at 10% 20%, hsla(263, 70%, 50%, 0.07) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, hsla(142, 76%, 40%, 0.04) 0%, transparent 40%);
+    }
+
+    /* ── Header ── */
+    header {
+      padding: 1.25rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(8,12,24,0.75);
+      backdrop-filter: blur(14px);
+      position: sticky; top: 0; z-index: 100;
+    }
+    .logo {
+      display: flex; align-items: center; gap: 0.75rem;
+      font-family: 'Outfit', sans-serif; font-size: 1.3rem; font-weight: 700;
+      background: var(--grad-hero);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .header-badge {
+      font-size: 0.75rem; font-weight: 600;
+      background: hsla(263, 70%, 50%, 0.18);
+      border: 1px solid hsla(263, 70%, 50%, 0.3);
+      color: hsl(263, 80%, 75%);
+      padding: 0.3rem 0.8rem; border-radius: 20px;
+    }
+    .back-link {
+      color: var(--text-secondary); text-decoration: none;
+      font-size: 0.85rem; display: flex; align-items: center; gap: 0.4rem;
+      padding: 0.4rem 0.8rem; border-radius: 8px;
+      border: 1px solid var(--border-color);
+      transition: all 0.2s ease;
+    }
+    .back-link:hover { color: var(--text-primary); border-color: hsla(217,30%,60%,0.25); }
+
+    /* ── Layout ── */
+    .app-shell {
+      display: grid;
+      grid-template-columns: 1fr 420px;
+      gap: 0;
+      height: calc(100vh - 64px);
+      overflow: hidden;
+    }
+
+    /* ── Left: Editor pane ── */
+    .editor-pane {
+      display: flex; flex-direction: column;
+      border-right: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+    .pane-header {
+      padding: 1.25rem 1.75rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--bg-panel);
+      flex-shrink: 0;
+    }
+    .pane-title {
+      font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 600;
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .pane-title .dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      background: var(--purple); box-shadow: 0 0 8px var(--purple);
+    }
+
+    .editor-toolbar {
+      padding: 0.75rem 1.75rem;
+      display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;
+      border-bottom: 1px solid var(--border-color);
+      background: rgba(0,0,0,0.15);
+      flex-shrink: 0;
+    }
+    .toolbar-btn {
+      font-size: 0.78rem; font-weight: 500; font-family: 'JetBrains Mono', monospace;
+      padding: 0.3rem 0.7rem; border-radius: 6px; cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid var(--border-color);
+      color: var(--text-secondary); transition: all 0.2s ease;
+    }
+    .toolbar-btn:hover { background: rgba(255,255,255,0.1); color: var(--text-primary); }
+    .toolbar-sep { width: 1px; height: 20px; background: var(--border-color); margin: 0 0.25rem; }
+    .toolbar-label { font-size: 0.75rem; color: var(--text-muted); }
+
+    #editor {
+      flex: 1;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      resize: none;
+      color: var(--text-primary);
+      font-family: 'Inter', sans-serif;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      padding: 1.75rem;
+      overflow-y: auto;
+    }
+    #editor::placeholder { color: var(--text-muted); }
+
+    .editor-footer {
+      padding: 0.6rem 1.75rem;
+      border-top: 1px solid var(--border-color);
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--bg-panel);
+      font-size: 0.78rem; color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .word-count { display: flex; gap: 1.5rem; }
+    .stat-chip {
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .stat-chip .val { color: var(--text-secondary); font-weight: 500; }
+
+    /* ── Preview overlay on editor ── */
+    #previewPane {
+      flex: 1; overflow-y: auto;
+      padding: 1.75rem;
+      display: none;
+    }
+    .preview-block {
+      margin-bottom: 0.5rem;
+      border-radius: 8px;
+      padding: 0.6rem 1rem;
+      position: relative;
+      border-left: 3px solid transparent;
+      transition: background 0.15s;
+    }
+    .preview-block:hover { background: rgba(255,255,255,0.03); }
+    .preview-block.type-h1 { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 700; border-left-color: var(--purple); }
+    .preview-block.type-h2 { font-family: 'Outfit', sans-serif; font-size: 1.2rem; font-weight: 600; border-left-color: var(--blue); }
+    .preview-block.type-h3 { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 600; color: var(--text-secondary); border-left-color: var(--amber); }
+    .preview-block.type-bullet { padding-left: 1.75rem; color: var(--text-secondary); }
+    .preview-block.type-bullet::before { content: "•"; position: absolute; left: 0.8rem; color: var(--text-muted); }
+    .preview-block.type-numbered { padding-left: 2rem; color: var(--text-secondary); }
+    .preview-block.type-paragraph { color: var(--text-secondary); }
+    .preview-block.type-blank { height: 0.75rem; }
+    .preview-block.type-meta { color: var(--text-muted); font-size: 0.8rem; font-style: italic; }
+
+    .preview-block.has-issue { background: var(--red-glow) !important; border-left-color: var(--red) !important; }
+    .preview-block.has-warning { background: var(--amber-glow) !important; border-left-color: var(--amber) !important; }
+    .preview-block.is-clean { }
+
+    .block-type-tag {
+      position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);
+      font-size: 0.65rem; font-family: 'JetBrains Mono', monospace;
+      color: var(--text-muted); background: rgba(255,255,255,0.05);
+      padding: 0.1rem 0.4rem; border-radius: 3px;
+      white-space: nowrap;
+    }
+    .issue-dot {
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      margin-left: 0.5rem; vertical-align: middle;
+    }
+    .issue-dot.err { background: var(--red); }
+    .issue-dot.warn { background: var(--amber); }
+
+    /* ── Right: Results pane ── */
+    .results-pane {
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .results-header {
+      padding: 1.25rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      flex-shrink: 0;
+    }
+    .score-row {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .compliance-score {
+      font-family: 'Outfit', sans-serif; font-size: 2.5rem; font-weight: 800;
+      line-height: 1;
+    }
+    .score-label { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.2rem; }
+    .score-ring { position: relative; width: 56px; height: 56px; }
+    .score-ring svg { transform: rotate(-90deg); }
+    .score-ring .track { fill: none; stroke: rgba(255,255,255,0.07); stroke-width: 4; }
+    .score-ring .fill { fill: none; stroke-width: 4; stroke-linecap: round; transition: stroke-dasharray 0.5s ease; }
+
+    .summary-chips {
+      display: flex; gap: 0.5rem;
+    }
+    .chip {
+      font-size: 0.75rem; font-weight: 600;
+      padding: 0.25rem 0.65rem; border-radius: 6px;
+      display: flex; align-items: center; gap: 0.35rem;
+    }
+    .chip.err { background: var(--red-glow); color: var(--red); border: 1px solid hsla(0,84%,60%,0.2); }
+    .chip.warn { background: var(--amber-glow); color: var(--amber); border: 1px solid hsla(38,92%,50%,0.2); }
+    .chip.ok { background: var(--green-glow); color: var(--green); border: 1px solid hsla(142,76%,40%,0.2); }
+    .chip.info { background: var(--blue-glow); color: var(--blue); border: 1px solid hsla(213,94%,65%,0.2); }
+
+    /* ── Structure overview ── */
+    .structure-bar {
+      padding: 0.85rem 1.5rem;
+      border-bottom: 1px solid var(--border-color);
+      display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center;
+      background: rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+    .struct-tag {
+      font-size: 0.72rem; font-family: 'JetBrains Mono', monospace;
+      padding: 0.2rem 0.55rem; border-radius: 4px;
+      display: inline-flex; align-items: center; gap: 0.35rem;
+    }
+    .struct-tag.h1 { background: hsla(263,70%,50%,0.15); color: hsl(263,80%,75%); }
+    .struct-tag.h2 { background: hsla(213,94%,65%,0.12); color: var(--blue); }
+    .struct-tag.h3 { background: hsla(38,92%,50%,0.12); color: var(--amber); }
+    .struct-tag.p  { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+    .struct-tag.ul { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+    .struct-tag.ct { background: rgba(255,255,255,0.05); color: var(--text-muted); }
+
+    /* ── Results list ── */
+    .results-scroll {
+      flex: 1; overflow-y: auto; padding: 1rem 1.25rem;
+    }
+    .results-scroll::-webkit-scrollbar { width: 4px; }
+    .results-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.02); }
+    .results-scroll::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 4px; }
+
+    .section-result {
+      margin-bottom: 0.75rem;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+    .section-result.clean { border-color: hsla(142,76%,40%,0.15); }
+    .section-result.flagged { border-color: hsla(0,84%,60%,0.25); }
+    .section-result.warning-only { border-color: hsla(38,92%,50%,0.2); }
+
+    .sr-header {
+      padding: 0.7rem 1rem;
+      display: flex; align-items: flex-start; gap: 0.65rem;
+      cursor: pointer; user-select: none;
+      transition: background 0.15s;
+    }
+    .sr-header:hover { background: rgba(255,255,255,0.03); }
+    .sr-icon {
+      width: 18px; height: 18px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; margin-top: 1px;
+      font-size: 0.65rem; font-family: 'JetBrains Mono', monospace; font-weight: 700;
+    }
+    .sr-icon.h1 { background: hsla(263,70%,50%,0.2); color: hsl(263,80%,75%); }
+    .sr-icon.h2 { background: hsla(213,94%,65%,0.15); color: var(--blue); }
+    .sr-icon.h3 { background: hsla(38,92%,50%,0.15); color: var(--amber); }
+    .sr-icon.p  { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+    .sr-icon.ul { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+    .sr-icon.ct { background: rgba(255,255,255,0.08); color: var(--text-muted); }
+
+    .sr-text {
+      flex: 1; min-width: 0;
+    }
+    .sr-excerpt {
+      font-size: 0.82rem; color: var(--text-secondary); font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      margin-bottom: 0.2rem;
+    }
+    .sr-sub {
+      font-size: 0.72rem; color: var(--text-muted);
+    }
+    .sr-status {
+      flex-shrink: 0; display: flex; gap: 0.3rem; align-items: center;
+    }
+    .sr-chevron {
+      color: var(--text-muted); transition: transform 0.2s; flex-shrink: 0;
+    }
+    .sr-chevron.open { transform: rotate(180deg); }
+
+    .sr-body {
+      border-top: 1px solid var(--border-color);
+      display: none;
+    }
+    .sr-body.open { display: block; }
+
+    .issue-card {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .issue-card:last-child { border-bottom: none; }
+    .issue-card.err { border-left: 3px solid var(--red); background: var(--red-glow); }
+    .issue-card.warn { border-left: 3px solid var(--amber); background: var(--amber-glow); }
+    .issue-card.disc { border-left: 3px solid var(--green); background: var(--green-glow); }
+
+    .issue-card-title {
+      font-size: 0.82rem; font-weight: 600;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      margin-bottom: 0.35rem;
+    }
+    .sev-badge {
+      font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+      padding: 0.1rem 0.45rem; border-radius: 4px; flex-shrink: 0;
+    }
+    .sev-badge.err { background: var(--red-glow); color: var(--red); }
+    .sev-badge.warn { background: var(--amber-glow); color: var(--amber); }
+    .sev-badge.disc { background: var(--green-glow); color: var(--green); }
+
+    .issue-card-body { font-size: 0.78rem; color: var(--text-secondary); margin-bottom: 0.35rem; }
+    .issue-card-fix { font-size: 0.78rem; color: var(--text-muted); font-style: italic; }
+    .found-phrase {
+      display: inline-block; background: rgba(255,255,255,0.08);
+      font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+      padding: 0.05rem 0.4rem; border-radius: 3px; color: var(--text-secondary);
+      margin-bottom: 0.3rem;
+    }
+    .clean-note {
+      padding: 0.75rem 1rem; font-size: 0.78rem; color: var(--green);
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+
+    /* ── Empty / placeholder state ── */
+    .empty-results {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      height: 100%; text-align: center; color: var(--text-muted); padding: 2rem;
+    }
+    .empty-results .icon { opacity: 0.25; margin-bottom: 1rem; }
+    .empty-results h3 { font-size: 1rem; color: var(--text-secondary); margin-bottom: 0.5rem; }
+    .empty-results p { font-size: 0.82rem; line-height: 1.6; }
+
+    /* ── Mode toggle ── */
+    .mode-toggle {
+      display: flex; border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;
+    }
+    .mode-btn {
+      padding: 0.35rem 0.85rem; font-size: 0.78rem; font-weight: 500;
+      background: transparent; border: none; cursor: pointer; color: var(--text-muted);
+      transition: all 0.2s;
+    }
+    .mode-btn.active { background: rgba(255,255,255,0.08); color: var(--text-primary); }
+
+    /* ── Analyze button ── */
+    .analyze-btn {
+      padding: 0.45rem 1.1rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      background: var(--grad-hero); border: none; color: #fff; cursor: pointer;
+      display: flex; align-items: center; gap: 0.5rem;
+      transition: opacity 0.2s, transform 0.1s;
+      box-shadow: 0 0 20px hsla(263,70%,50%,0.3);
+    }
+    .analyze-btn:hover { opacity: 0.9; }
+    .analyze-btn:active { transform: scale(0.97); }
+    .analyze-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .analyzing { animation: pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.6} }
+
+    /* ── Disclaimer strip ── */
+    .disc-strip {
+      padding: 0.85rem 1.5rem;
+      border-top: 1px solid var(--border-color);
+      background: var(--bg-panel);
+      flex-shrink: 0;
+    }
+    .disc-strip-title {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1px;
+      color: var(--text-muted); font-weight: 600; margin-bottom: 0.5rem;
+    }
+    .disc-tags {
+      display: flex; flex-wrap: wrap; gap: 0.4rem;
+    }
+    .disc-tag {
+      font-size: 0.72rem; padding: 0.2rem 0.6rem; border-radius: 5px;
+      background: var(--green-glow); color: var(--green);
+      border: 1px solid hsla(142,76%,40%,0.2);
+      display: flex; align-items: center; gap: 0.35rem; cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .disc-tag:hover { opacity: 0.8; }
+    .disc-tag.inactive { background: rgba(255,255,255,0.04); color: var(--text-muted); border-color: var(--border-color); }
+
+    /* ── Tooltip ── */
+    [data-tip] { position: relative; }
+    [data-tip]:hover::after {
+      content: attr(data-tip);
+      position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+      background: hsl(222,47%,14%); border: 1px solid var(--border-color);
+      color: var(--text-secondary); font-size: 0.72rem; white-space: nowrap;
+      padding: 0.3rem 0.6rem; border-radius: 5px; z-index: 999; pointer-events: none;
+    }
+
+    /* ── Responsive ── */
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; height: auto; }
+      .editor-pane { height: 50vh; }
+      .results-pane { height: 50vh; border-top: 1px solid var(--border-color); }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#g1)" stroke-width="2.5">
+      <defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="hsl(263,70%,65%)"/><stop offset="100%" stop-color="hsl(310,85%,55%)"/></linearGradient></defs>
+      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+      <polyline points="14 2 14 8 20 8"></polyline>
+      <line x1="16" y1="13" x2="8" y2="13"></line>
+      <line x1="16" y1="17" x2="8" y2="17"></line>
+      <polyline points="10 9 9 9 8 9"></polyline>
+    </svg>
+    GoldenPi · Blog Compliance Checker
+  </div>
+  <div style="display:flex;align-items:center;gap:1rem;">
+    <span class="header-badge">OBPP Ad Code · NSE/BSE Circular</span>
+    <a href="index.html" class="back-link">
+      <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"></polyline></svg>
+      Compliance Hub
+    </a>
+  </div>
+</header>
+
+<div class="app-shell">
+
+  <!-- ══════════════════════════════════════
+       LEFT PANE: Editor
+  ══════════════════════════════════════ -->
+  <div class="editor-pane">
+    <div class="pane-header">
+      <div class="pane-title">
+        <div class="dot"></div>
+        Blog Post Content
+      </div>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="btnWrite" onclick="setMode('write')">Write</button>
+          <button class="mode-btn" id="btnPreview" onclick="setMode('preview')">Marked Preview</button>
+        </div>
+        <button class="analyze-btn" id="analyzeBtn" onclick="runAnalysis()">
+          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          Analyse
+        </button>
+      </div>
+    </div>
+
+    <div class="editor-toolbar">
+      <span class="toolbar-label">Quick Insert:</span>
+      <button class="toolbar-btn" data-tip="Main heading" onclick="insertMarkdown('# ')">H1</button>
+      <button class="toolbar-btn" data-tip="Section heading" onclick="insertMarkdown('## ')">H2</button>
+      <button class="toolbar-btn" data-tip="Sub-heading" onclick="insertMarkdown('### ')">H3</button>
+      <div class="toolbar-sep"></div>
+      <button class="toolbar-btn" data-tip="Bullet list" onclick="insertMarkdown('- ')">• List</button>
+      <button class="toolbar-btn" data-tip="Numbered list" onclick="insertMarkdown('1. ')">1. List</button>
+      <div class="toolbar-sep"></div>
+      <button class="toolbar-btn" data-tip="Bold text" onclick="wrapSelection('**', '**')"><strong>B</strong></button>
+      <button class="toolbar-btn" data-tip="Italic text" onclick="wrapSelection('*', '*')"><em>I</em></button>
+      <div class="toolbar-sep"></div>
+      <button class="toolbar-btn" onclick="clearEditor()" style="color:var(--red);opacity:0.7;" data-tip="Clear editor">Clear</button>
+      <button class="toolbar-btn" onclick="loadSample()" data-tip="Load sample blog post" style="margin-left:auto;">Load Sample</button>
+    </div>
+
+    <textarea id="editor" placeholder="Paste or type your blog post content here.
+
+You can use plain text — the tool will auto-detect headings, bullet points, paragraphs, and numbered lists.
+
+Or use Markdown syntax:
+# H1 heading
+## H2 section heading
+### H3 sub-heading
+- Bullet point
+1. Numbered item
+
+Hit 'Analyse' or it checks live as you type (after 1 second pause)."></textarea>
+
+    <div id="previewPane"></div>
+
+    <div class="editor-footer">
+      <div class="word-count">
+        <div class="stat-chip"><span>Words:</span><span class="val" id="statWords">0</span></div>
+        <div class="stat-chip"><span>Paragraphs:</span><span class="val" id="statParas">0</span></div>
+        <div class="stat-chip"><span>Headings:</span><span class="val" id="statHeadings">0</span></div>
+      </div>
+      <div id="autoStatus" style="font-size:0.72rem;color:var(--text-muted);">Auto-check enabled · 1s debounce</div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════
+       RIGHT PANE: Results
+  ══════════════════════════════════════ -->
+  <div class="results-pane">
+    <div class="results-header">
+      <div class="score-row">
+        <div>
+          <div class="compliance-score" id="scoreNum" style="color:var(--text-muted);">—</div>
+          <div class="score-label">Compliance Score</div>
+        </div>
+        <div class="score-ring">
+          <svg viewBox="0 0 56 56" width="56" height="56">
+            <circle class="track" cx="28" cy="28" r="24"/>
+            <circle class="fill" id="scoreArc" cx="28" cy="28" r="24"
+              stroke="var(--green)"
+              stroke-dasharray="0 151"
+              stroke-dashoffset="0"/>
+          </svg>
+        </div>
+      </div>
+      <div class="summary-chips" id="summaryChips">
+        <span class="chip info">Paste content and click Analyse</span>
+      </div>
+    </div>
+
+    <div class="structure-bar" id="structureBar">
+      <span style="font-size:0.72rem;color:var(--text-muted);">Structure detected here after analysis</span>
+    </div>
+
+    <div class="results-scroll" id="resultsScroll">
+      <div class="empty-results" id="emptyState">
+        <div class="icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/>
+            <line x1="16" y1="17" x2="8" y2="17"/>
+          </svg>
+        </div>
+        <h3>No content analysed yet</h3>
+        <p>Paste your blog post on the left and click <strong>Analyse</strong>, or just start typing — the checker runs automatically after a short pause.</p>
+      </div>
+    </div>
+
+    <div class="disc-strip" id="discStrip">
+      <div class="disc-strip-title">Disclaimers Required</div>
+      <div class="disc-tags" id="discTags">
+        <span style="font-size:0.75rem;color:var(--text-muted);">Triggered disclaimers will appear here</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   COMPLIANCE RULES DATABASE
+══════════════════════════════════════════════════════════ */
+const rules = [
+  {
+    id: 'R01', severity: 'prohibited',
+    phrase: 'High Yield / High Returns / High Rated',
+    pattern: /\b(high(est)?\s*yield|high(est)?\s*return(s)?|high(er)?\s*return(s)?|highly?\s*rated|high\s*rated)\b/i,
+    notes: 'Ad code clause 3(xi) bans subjective superlatives. Exchangeswith reject these creatives.',
+    fix: 'Use the exact interest rate range (e.g. "9.5%–11% p.a.") or the exact credit rating ("AAA Rated by CRISIL").',
+    disclaimer: null
+  },
+  {
+    id: 'R02', severity: 'prohibited',
+    phrase: 'Urgency / Scarcity Indicators',
+    pattern: /\b(unit(s)?\s+left|before\s+midnight|lock[\s-]?in(\s+rate)?|sold\s+out|limited\s+(time|units?|offer)|act\s+now|invest\s+before|grab\s+before|hurry|last\s+chance)\b/i,
+    notes: 'Exchanges treat urgency and scarcity as illegal client inducements. Banned in all ad copy.',
+    fix: 'Present the fixed return range neutrally with no time pressure.',
+    disclaimer: null
+  },
+  {
+    id: 'R03', severity: 'prohibited',
+    phrase: 'Generic "Returns" without Specifics',
+    pattern: /\bearn(ing)?\s+(great|good|better|higher|more|maximum|max|best)?\s*returns?\b/i,
+    notes: 'Using the word "returns" in isolation or subjectively is banned. Must attach a specific % range.',
+    fix: 'Write "fixed returns of 9%–11% p.a." and attach Disclaimer 1.',
+    disclaimer: 1
+  },
+  {
+    id: 'R04', severity: 'prohibited',
+    phrase: 'Life Goal Linkage (vacation, house, car, bills)',
+    pattern: /\b(vacation|holiday|maldives|dream\s+(home|house|car|trip)|buy\s+(house|home|car)|pay\s+(bills?|fees?|rent|emi)|electricity\s+bill|school\s+fee(s)?|retire(ment)?|financial\s+freedom\s+from\s+bonds?)\b/i,
+    notes: 'Linking bond returns to specific life expenses implies risk-free guaranteed funding. Banned.',
+    fix: 'Describe bonds as tools for "passive income" or "scheduled cash flows" without outcome promises.',
+    disclaimer: null
+  },
+  {
+    id: 'R05', severity: 'prohibited',
+    phrase: 'Pre-Book / Pre-Apply',
+    pattern: /\b(pre[\s-]?book(ing)?|pre[\s-]?apply|pre[\s-]?appl(y|ication))\b/i,
+    notes: 'No such mechanism exists in regulated debt public issue. Banned terminology.',
+    fix: 'Use standard subscription/opening date language.',
+    disclaimer: null
+  },
+  {
+    id: 'R06', severity: 'prohibited',
+    phrase: 'Subscription Progress / % Sold Indicators',
+    pattern: /\b(\d{1,3}\s*%\s+sold|percent(age)?\s+sold|subscription\s+progress|units?\s+remaining|slots?\s+remaining)\b/i,
+    notes: 'Subscription volume in ad copy creates inducement. Banned in creatives.',
+    fix: 'Remove progress indicators from blog content and social ads.',
+    disclaimer: null
+  },
+  {
+    id: 'R07', severity: 'prohibited',
+    phrase: 'Direct Asset Comparison (FD vs Bonds, Equity vs Bonds)',
+    pattern: /\b(instead\s+of\s+(fd|fixed\s+deposit|equity|equities|savings?\s+account)|compared?\s+to\s+(fd|fixed\s+deposit)|switch\s+(from|to)\s+(fd|fixed\s+deposit|equity)|why\s+(invest\s+in|choose)\s+(fd|equity)\s+when|bond(s)?\s+(beat(s)?|outperform(s)?)\s+(fd|equity))\b/i,
+    notes: 'Direct comparisons steering investors away from other asset classes are banned. Misleads on fundamentally different risk profiles.',
+    fix: 'Use a factual neutral characteristic description without directing the reader to replace one asset with another.',
+    disclaimer: null
+  },
+  {
+    id: 'R08', severity: 'prohibited',
+    phrase: 'Testimonials Showing Investment Amounts or Returns',
+    pattern: /\b(i\s+invest(ed)?\s+(₹|rs\.?|inr)?\s*\d|earn(ed|ing)?\s+(₹|rs\.?|inr)?\s*\d|return(s)?\s+of\s+(₹|rs\.?|inr)?\s*\d|invested\s+amount|my\s+portfolio\s+grew)\b/i,
+    notes: 'Testimonials must not show financial figures. Exchanges prohibit it.',
+    fix: 'Limit testimonials to platform experience, ease of access, and service quality.',
+    disclaimer: null
+  },
+  {
+    id: 'R09', severity: 'grey',
+    phrase: 'Asset Class Mention (FD, MF, Savings, Equity)',
+    pattern: /\b(fixed\s+deposit(s)?|fd(s)?|savings?\s+account(s)?|equity|equities|mutual\s+fund(s)?)\b/i,
+    notes: 'Mentioning other asset classes is a grey area. Factual characteristics are accepted only via exchange-approved templates. Watch for comparison framing.',
+    fix: 'If factually describing asset class characteristics without steering, add Disclaimer 2 for FDs/MFs.',
+    disclaimer: 2
+  },
+  {
+    id: 'R10', severity: 'grey',
+    phrase: 'Predictable Cash Flows (wrong phrasing)',
+    pattern: /\bpredictable\s+cash[\s-]?flow(s)?\b/i,
+    notes: 'Exchanges prefer "Scheduled Cash Flows". "Predictable Cash Flows" is discouraged.',
+    fix: 'Replace with "Scheduled Cash Flows" and add risk disclosures.',
+    disclaimer: 1
+  },
+  {
+    id: 'R11', severity: 'grey',
+    phrase: 'Yield Cuts / Margin Discounts',
+    pattern: /\b(yield\s+cut(s)?|margin\s+(cut|discount|reduction)|discounted\s+(yield|price|rate)|additional\s+yield\s+(via|through|from)\s+(spread|margin))\b/i,
+    notes: 'Pricing margin cuts are under SEBI review. Brokerage waivers are allowed; margin cuts are not confirmed.',
+    fix: 'Avoid until SEBI issues final circular. Only brokerage waivers are permitted.',
+    disclaimer: null
+  },
+  {
+    id: 'R12', severity: 'grey',
+    phrase: 'Influencer / Celebrity References',
+    pattern: /\b(influencer|celebrity|brand\s+ambassador|endorsed?\s+by|sponsored\s+by|as\s+seen\s+on|featured\s+by)\b/i,
+    notes: 'Celebrity or influencer references in content are restricted. Only those with under 10 lakh followers per platform are allowed.',
+    fix: 'Avoid naming influencers or celebrities in product-related content.',
+    disclaimer: null
+  }
+];
+
+/* ── Disclaimer triggers ── */
+const disclaimerTriggers = [
+  {
+    id: 1,
+    name: 'Disclaimer 1',
+    desc: 'Fixed Returns & Asset Nature',
+    pattern: /\b(fixed\s+return(s)?|predictable|passive\s+income|scheduled\s+cash|market\s+volatility|volatility|coupon)\b/i,
+    text: 'Inventories/Bonds on this platform offer %–% p.a. fixed returns. Terms used in this advertisement describe the general nature of bonds as an asset class. For detailed calculation of YTM, please visit goldenpi.com.'
+  },
+  {
+    id: 2,
+    name: 'Disclaimer 2',
+    desc: 'Third Party Products',
+    pattern: /\b(fixed\s+deposit(s)?|fd(s)?|mutual\s+fund(s)?|mf(s)?|sdi(s)?|securitised)\b/i,
+    text: 'Third party products are not Exchange traded products and GoldenPi are only distributor/s of such products. All disputes with respect to the distribution activity, would not have access to Exchange investor redressal forum or Arbitration mechanism.'
+  },
+  {
+    id: 3,
+    name: 'Disclaimer 3',
+    desc: 'PP-MLDs',
+    pattern: /\b(mld(s)?|market[\s-]?linked\s+debenture(s)?)\b/i,
+    text: 'Principal Protected Market Linked Debentures do not offer fixed or assured returns. Payout depends on underlying market performance.'
+  },
+  {
+    id: 4,
+    name: 'Disclaimer 4',
+    desc: 'Flexi / Variable Tenure',
+    pattern: /\b(flexi|variable\s+tenure|sell\s+before\s+maturity|premature\s+(sell|exit)|exit\s+before)\b/i,
+    text: 'In case client opts to sell before maturity date, the sell transaction will be executed at rates subject to availability of buyer and prevailing price/interest rate at the time of sell. For detailed calculation of YTM please visit goldenpi.com.'
+  }
+];
+
+/* ══════════════════════════════════════════════════════════
+   PARSER: Detect structure from plain text or Markdown
+══════════════════════════════════════════════════════════ */
+function parseContent(text) {
+  const lines = text.split('\n');
+  const blocks = [];
+
+  lines.forEach((raw, idx) => {
+    const line = raw;
+    const stripped = raw.trim();
+
+    if (!stripped) {
+      blocks.push({ type: 'blank', raw: '', text: '', idx });
+      return;
+    }
+
+    // Markdown headings
+    const h1 = stripped.match(/^#\s+(.+)/);
+    const h2 = stripped.match(/^##\s+(.+)/);
+    const h3 = stripped.match(/^###\s+(.+)/);
+    const bullet = stripped.match(/^[-*•]\s+(.+)/);
+    const numbered = stripped.match(/^\d+[.)]\s+(.+)/);
+
+    // Plain-text heading heuristics (no markdown): ALL CAPS short line, or ends with ':'
+    const isPlainH2 = !h1 && !h2 && !h3 && !bullet && !numbered &&
+      (stripped.toUpperCase() === stripped && stripped.length > 3 && stripped.length < 80 && /[A-Z]/.test(stripped)) ||
+      (stripped.endsWith(':') && stripped.length < 60 && !/[.!?]/.test(stripped.slice(0, -1)));
+
+    if (h3) {
+      blocks.push({ type: 'h3', raw, text: h3[1], idx });
+    } else if (h2) {
+      blocks.push({ type: 'h2', raw, text: h2[1], idx });
+    } else if (h1) {
+      blocks.push({ type: 'h1', raw, text: h1[1], idx });
+    } else if (bullet) {
+      blocks.push({ type: 'bullet', raw, text: bullet[1], idx });
+    } else if (numbered) {
+      blocks.push({ type: 'numbered', raw, text: numbered[1], idx });
+    } else if (isPlainH2) {
+      blocks.push({ type: 'h2', raw, text: stripped.replace(/:$/, ''), idx, inferred: true });
+    } else {
+      blocks.push({ type: 'paragraph', raw, text: stripped, idx });
+    }
+  });
+
+  // Merge consecutive bullets into groups
+  const merged = [];
+  let i = 0;
+  while (i < blocks.length) {
+    if ((blocks[i].type === 'bullet' || blocks[i].type === 'numbered') && merged.length > 0) {
+      const prev = merged[merged.length - 1];
+      if (prev.type === 'listgroup') {
+        prev.items.push(blocks[i]);
+        prev.text += '\n' + blocks[i].text;
+        i++; continue;
+      }
+    }
+    if (blocks[i].type === 'bullet' || blocks[i].type === 'numbered') {
+      merged.push({ type: 'listgroup', subtype: blocks[i].type, items: [blocks[i]], text: blocks[i].text, raw: blocks[i].raw, idx: blocks[i].idx });
+    } else {
+      merged.push(blocks[i]);
+    }
+    i++;
+  }
+
+  return merged.filter(b => b.type !== 'blank');
+}
+
+/* ══════════════════════════════════════════════════════════
+   CHECKER: Run rules on a block of text
+══════════════════════════════════════════════════════════ */
+function checkText(text) {
+  const issues = [];
+  const seen = new Set();
+  rules.forEach(rule => {
+    const match = text.match(rule.pattern);
+    if (match && !seen.has(rule.id)) {
+      seen.add(rule.id);
+      issues.push({ ...rule, matched: match[0] });
+    }
+  });
+  return issues;
+}
+
+function checkDisclaimers(fullText) {
+  const needed = [];
+  disclaimerTriggers.forEach(d => {
+    if (d.pattern.test(fullText)) needed.push(d);
+  });
+  return needed;
+}
+
+/* ══════════════════════════════════════════════════════════
+   STATS
+══════════════════════════════════════════════════════════ */
+function updateStats(text) {
+  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const blocks = parseContent(text);
+  const paras = blocks.filter(b => b.type === 'paragraph').length;
+  const headings = blocks.filter(b => b.type === 'h1' || b.type === 'h2' || b.type === 'h3').length;
+  document.getElementById('statWords').textContent = words;
+  document.getElementById('statParas').textContent = paras;
+  document.getElementById('statHeadings').textContent = headings;
+}
+
+/* ══════════════════════════════════════════════════════════
+   RENDER RESULTS
+══════════════════════════════════════════════════════════ */
+function runAnalysis() {
+  const text = document.getElementById('editor').value;
+  if (!text.trim()) return;
+
+  document.getElementById('analyzeBtn').classList.add('analyzing');
+  document.getElementById('analyzeBtn').disabled = true;
+
+  setTimeout(() => {
+    doAnalysis(text);
+    document.getElementById('analyzeBtn').classList.remove('analyzing');
+    document.getElementById('analyzeBtn').disabled = false;
+  }, 300);
+}
+
+function doAnalysis(text) {
+  const blocks = parseContent(text);
+  const scroll = document.getElementById('resultsScroll');
+  const empty = document.getElementById('emptyState');
+
+  // Remove empty state
+  if (empty) empty.style.display = 'none';
+  scroll.innerHTML = '';
+
+  let totalErrors = 0, totalWarnings = 0, cleanSections = 0;
+
+  // Analyse each block
+  const analysedBlocks = blocks.map(block => {
+    const issues = checkText(block.text);
+    const errors = issues.filter(i => i.severity === 'prohibited');
+    const warnings = issues.filter(i => i.severity === 'grey');
+    totalErrors += errors.length;
+    totalWarnings += warnings.length;
+    if (issues.length === 0) cleanSections++;
+    return { ...block, issues, errors, warnings };
+  });
+
+  // Render structure bar
+  renderStructureBar(analysedBlocks);
+
+  // Render each section result
+  analysedBlocks.forEach((block, i) => {
+    renderSectionResult(block, i, scroll);
+  });
+
+  // Score
+  const totalBlocks = blocks.length;
+  const score = totalBlocks > 0 ? Math.round((cleanSections / totalBlocks) * 100) : 100;
+  renderScore(score, totalErrors, totalWarnings, cleanSections, totalBlocks);
+
+  // Disclaimer strip
+  const discs = checkDisclaimers(text);
+  renderDisclaimers(discs);
+
+  // If preview mode, update it too
+  if (currentMode === 'preview') renderPreview(analysedBlocks);
+}
+
+function blockLabel(type) {
+  const m = { h1: 'H1', h2: 'H2', h3: 'H3', paragraph: 'P', listgroup: '☰', bullet: '•', numbered: '№' };
+  return m[type] || 'P';
+}
+
+function renderStructureBar(blocks) {
+  const bar = document.getElementById('structureBar');
+  bar.innerHTML = '';
+  const counts = {};
+  blocks.forEach(b => { counts[b.type] = (counts[b.type] || 0) + 1; });
+
+  const order = ['h1','h2','h3','paragraph','listgroup'];
+  const labels = { h1:'H1', h2:'H2', h3:'H3', paragraph:'Paragraphs', listgroup:'Lists' };
+  const cls = { h1:'h1', h2:'h2', h3:'h3', paragraph:'p', listgroup:'ul' };
+
+  order.forEach(k => {
+    if (counts[k]) {
+      const tag = document.createElement('span');
+      tag.className = `struct-tag ${cls[k]}`;
+      tag.innerHTML = `${labels[k]} <strong>${counts[k]}</strong>`;
+      bar.appendChild(tag);
+    }
+  });
+
+  if (bar.children.length === 0) {
+    bar.innerHTML = '<span style="font-size:0.72rem;color:var(--text-muted);">No content blocks detected</span>';
+  }
+}
+
+function renderSectionResult(block, i, container) {
+  const hasErrors = block.errors && block.errors.length > 0;
+  const hasWarnings = block.warnings && block.warnings.length > 0;
+  const isClean = !hasErrors && !hasWarnings;
+
+  const div = document.createElement('div');
+  div.className = `section-result ${hasErrors ? 'flagged' : hasWarnings ? 'warning-only' : 'clean'}`;
+
+  const excerpt = (block.text || '').substring(0, 80) + ((block.text || '').length > 80 ? '…' : '');
+  const typeLabel = blockLabel(block.type);
+
+  const errorDots = block.errors ? block.errors.map(() => '<span class="issue-dot err"></span>').join('') : '';
+  const warnDots = block.warnings ? block.warnings.map(() => '<span class="issue-dot warn"></span>').join('') : '';
+
+  const subText = block.type === 'listgroup'
+    ? `${block.items ? block.items.length : 1} list items`
+    : block.type === 'paragraph' ? `Paragraph` : block.type.toUpperCase();
+
+  const inferred = block.inferred ? ' <span style="font-size:0.65rem;color:var(--text-muted);font-family:\'JetBrains Mono\',monospace;">(auto-detected)</span>' : '';
+
+  div.innerHTML = `
+    <div class="sr-header" onclick="toggleResult(this)">
+      <div class="sr-icon ${block.type === 'listgroup' ? 'ul' : block.type}">${typeLabel}</div>
+      <div class="sr-text">
+        <div class="sr-excerpt">${excerpt || '(empty block)'}${inferred}</div>
+        <div class="sr-sub">${subText}${hasErrors ? ` · ${block.errors.length} error(s)` : ''}${hasWarnings ? ` · ${block.warnings.length} warning(s)` : ''}</div>
+      </div>
+      <div class="sr-status">${errorDots}${warnDots}</div>
+      <svg class="sr-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"></polyline></svg>
+    </div>
+    <div class="sr-body" id="sr-body-${i}">
+      ${renderIssueCards(block.issues, isClean)}
+    </div>
+  `;
+  container.appendChild(div);
+
+  // Auto-open if has errors
+  if (hasErrors) {
+    div.querySelector('.sr-body').classList.add('open');
+    div.querySelector('.sr-chevron').classList.add('open');
+  }
+}
+
+function renderIssueCards(issues, isClean) {
+  if (isClean) {
+    return `<div class="clean-note"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> No compliance issues detected in this block.</div>`;
+  }
+  return issues.map(iss => `
+    <div class="issue-card ${iss.severity === 'prohibited' ? 'err' : 'warn'}">
+      <div class="issue-card-title">
+        <span>[${iss.id}] ${iss.phrase}</span>
+        <span class="sev-badge ${iss.severity === 'prohibited' ? 'err' : 'warn'}">${iss.severity === 'prohibited' ? 'Prohibited' : 'Grey Area'}</span>
+      </div>
+      ${iss.matched ? `<div class="found-phrase">"${iss.matched}"</div>` : ''}
+      <div class="issue-card-body">${iss.notes}</div>
+      <div class="issue-card-fix">👉 ${iss.fix}</div>
+    </div>
+  `).join('');
+}
+
+function renderScore(score, errors, warnings, clean, total) {
+  const scoreEl = document.getElementById('scoreNum');
+  const arcEl = document.getElementById('scoreArc');
+  const chips = document.getElementById('summaryChips');
+
+  scoreEl.textContent = score + '%';
+
+  const color = score >= 80 ? 'var(--green)' : score >= 50 ? 'var(--amber)' : 'var(--red)';
+  scoreEl.style.color = color;
+  arcEl.style.stroke = color;
+
+  const circumference = 2 * Math.PI * 24; // r=24
+  const filled = (score / 100) * circumference;
+  arcEl.style.strokeDasharray = `${filled} ${circumference}`;
+
+  chips.innerHTML = [
+    errors > 0 ? `<span class="chip err"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>${errors} Prohibited</span>` : '',
+    warnings > 0 ? `<span class="chip warn"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>${warnings} Grey Areas</span>` : '',
+    `<span class="chip ok"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>${clean}/${total} Clean</span>`
+  ].join('');
+}
+
+function renderDisclaimers(discs) {
+  const strip = document.getElementById('discTags');
+  if (discs.length === 0) {
+    strip.innerHTML = '<span style="font-size:0.75rem;color:var(--text-muted);">No disclaimers triggered by this content</span>';
+    return;
+  }
+  strip.innerHTML = discs.map(d => `
+    <span class="disc-tag" onclick="copyDisc(${d.id}, this)" title="Click to copy disclaimer text">
+      <svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      ${d.name}: ${d.desc}
+    </span>
+  `).join('');
+}
+
+const discTexts = {};
+disclaimerTriggers.forEach(d => { discTexts[d.id] = d.text; });
+
+window.copyDisc = function(id, el) {
+  const text = discTexts[id];
+  if (!text) return;
+  navigator.clipboard.writeText(text).then(() => {
+    const orig = el.innerHTML;
+    el.innerHTML = '✓ Copied!';
+    setTimeout(() => { el.innerHTML = orig; }, 1800);
+  });
+};
+
+/* ══════════════════════════════════════════════════════════
+   PREVIEW MODE
+══════════════════════════════════════════════════════════ */
+function renderPreview(analysedBlocks) {
+  const pane = document.getElementById('previewPane');
+  pane.innerHTML = '';
+  analysedBlocks.forEach(block => {
+    const hasErrors = block.errors && block.errors.length > 0;
+    const hasWarnings = block.warnings && block.warnings.length > 0;
+
+    const div = document.createElement('div');
+    const stateClass = hasErrors ? 'has-issue' : hasWarnings ? 'has-warning' : '';
+    const typeClass = block.type === 'listgroup' ? 'type-' + block.subtype : 'type-' + block.type;
+    div.className = `preview-block ${typeClass} ${stateClass}`;
+
+    let content = '';
+    if (block.type === 'listgroup') {
+      content = block.items.map(it => `<div>${it.text}</div>`).join('');
+    } else {
+      content = block.text;
+    }
+
+    const tagLabel = block.type === 'h1' ? 'H1' : block.type === 'h2' ? 'H2' : block.type === 'h3' ? 'H3' : block.type === 'listgroup' ? 'LIST' : 'P';
+    const dots = (hasErrors ? '<span class="issue-dot err"></span>' : '') + (hasWarnings ? '<span class="issue-dot warn"></span>' : '');
+
+    div.innerHTML = `${content}${dots}<span class="block-type-tag">${tagLabel}</span>`;
+    pane.appendChild(div);
+  });
+}
+
+/* ══════════════════════════════════════════════════════════
+   TOGGLE SECTION OPEN/CLOSE
+══════════════════════════════════════════════════════════ */
+window.toggleResult = function(header) {
+  const body = header.nextElementSibling;
+  const chevron = header.querySelector('.sr-chevron');
+  body.classList.toggle('open');
+  chevron.classList.toggle('open');
+};
+
+/* ══════════════════════════════════════════════════════════
+   MODE SWITCHING
+══════════════════════════════════════════════════════════ */
+let currentMode = 'write';
+
+function setMode(mode) {
+  currentMode = mode;
+  const editor = document.getElementById('editor');
+  const preview = document.getElementById('previewPane');
+  document.getElementById('btnWrite').classList.toggle('active', mode === 'write');
+  document.getElementById('btnPreview').classList.toggle('active', mode === 'preview');
+
+  if (mode === 'preview') {
+    const text = editor.value;
+    const blocks = parseContent(text);
+    const analysed = blocks.map(b => {
+      const issues = checkText(b.text);
+      return { ...b, issues, errors: issues.filter(i=>i.severity==='prohibited'), warnings: issues.filter(i=>i.severity==='grey') };
+    });
+    renderPreview(analysed);
+    editor.style.display = 'none';
+    preview.style.display = 'block';
+  } else {
+    editor.style.display = 'block';
+    preview.style.display = 'none';
+  }
+}
+
+/* ══════════════════════════════════════════════════════════
+   TOOLBAR HELPERS
+══════════════════════════════════════════════════════════ */
+function insertMarkdown(prefix) {
+  const ta = document.getElementById('editor');
+  const start = ta.selectionStart;
+  const val = ta.value;
+  // Insert prefix at start of current line
+  const lineStart = val.lastIndexOf('\n', start - 1) + 1;
+  ta.value = val.slice(0, lineStart) + prefix + val.slice(lineStart);
+  ta.selectionStart = ta.selectionEnd = lineStart + prefix.length;
+  ta.focus();
+  scheduleCheck();
+}
+
+function wrapSelection(before, after) {
+  const ta = document.getElementById('editor');
+  const start = ta.selectionStart, end = ta.selectionEnd;
+  const selected = ta.value.slice(start, end) || 'text';
+  ta.value = ta.value.slice(0, start) + before + selected + after + ta.value.slice(end);
+  ta.selectionStart = start + before.length;
+  ta.selectionEnd = start + before.length + selected.length;
+  ta.focus();
+  scheduleCheck();
+}
+
+function clearEditor() {
+  if (!confirm('Clear the editor?')) return;
+  document.getElementById('editor').value = '';
+  document.getElementById('emptyState').style.display = 'flex';
+  document.getElementById('resultsScroll').innerHTML = `
+    <div class="empty-results" id="emptyState">
+      <div class="icon" style="opacity:0.25;">
+        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      </div>
+      <h3>No content analysed yet</h3>
+      <p>Paste your blog post and click Analyse.</p>
+    </div>`;
+  document.getElementById('scoreNum').textContent = '—';
+  document.getElementById('scoreNum').style.color = 'var(--text-muted)';
+  document.getElementById('scoreArc').style.strokeDasharray = '0 151';
+  document.getElementById('summaryChips').innerHTML = '<span class="chip info">Paste content and click Analyse</span>';
+  document.getElementById('structureBar').innerHTML = '<span style="font-size:0.72rem;color:var(--text-muted);">Structure detected here after analysis</span>';
+  document.getElementById('discTags').innerHTML = '<span style="font-size:0.75rem;color:var(--text-muted);">Triggered disclaimers will appear here</span>';
+  updateStats('');
+}
+
+function loadSample() {
+  document.getElementById('editor').value = `# Why Invest in Bonds? A Complete Guide for Indian Investors
+
+Bonds are a fixed-income instrument that offer scheduled cash flows and portfolio diversification. This guide explains how bonds work and what makes them a useful part of your investment portfolio.
+
+## What Are Corporate Bonds?
+
+A corporate bond is a debt instrument issued by a company to raise capital. As an investor, you lend money to the issuer in exchange for periodic coupon payments and repayment of the principal on maturity.
+
+Unlike high yield bonds or high-risk equity instruments, corporate bonds with strong credit ratings can offer predictable income streams. Investors looking for passive income from bonds often find them useful alongside other instruments.
+
+## Returns on Bonds Are Predictable
+
+Bonds offer fixed returns typically ranging from 8% to 11% p.a., depending on the issuer's credit rating, tenure, and market conditions. This makes them a reliable option for investors seeking to earn steady returns on their portfolio.
+
+Some investors use bond income to fund vacations or pay electricity bills, which is a practical way to manage household finances.
+
+## How Does GoldenPi's Platform Work?
+
+GoldenPi is a SEBI-registered OBPP that lists verified bond opportunities. You can browse bonds by:
+- Credit rating (AAA, AA+, AA, and below)
+- Tenure (1 year to 10 years)
+- Coupon payment frequency (monthly, quarterly, annual)
+- YTM range
+
+### Example: Invest ₹1 Lakh
+
+If you invest ₹1,00,000 in a bond offering 10% p.a. annual coupon, you earn ₹10,000 per year in interest income.
+
+## Why Bonds Beat Fixed Deposits
+
+Unlike FDs which offer only 7% at most banks, corporate bonds on GoldenPi can offer 10.5% fixed returns. Lock in before the issue closes!
+
+Only a few units left in the current bond tranche. Act now before midnight.
+
+## Conclusion
+
+Bonds are a valuable asset class for building a diversified investment portfolio. For detailed calculation of YTM, visit goldenpi.com.`;
+  updateStats(document.getElementById('editor').value);
+  runAnalysis();
+}
+
+/* ══════════════════════════════════════════════════════════
+   DEBOUNCED AUTO-CHECK
+══════════════════════════════════════════════════════════ */
+let debounceTimer = null;
+function scheduleCheck() {
+  clearTimeout(debounceTimer);
+  updateStats(document.getElementById('editor').value);
+  document.getElementById('autoStatus').textContent = 'Checking…';
+  debounceTimer = setTimeout(() => {
+    const text = document.getElementById('editor').value;
+    if (text.trim()) {
+      doAnalysis(text);
+    }
+    document.getElementById('autoStatus').textContent = 'Auto-check enabled · 1s debounce';
+  }, 1000);
+}
+
+document.getElementById('editor').addEventListener('input', scheduleCheck);
+
+/* ══════════════════════════════════════════════════════════
+   KEYBOARD SHORTCUT: Cmd/Ctrl+Enter to analyse
+══════════════════════════════════════════════════════════ */
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+    e.preventDefault();
+    runAnalysis();
+  }
+});
+</script>
+
+</body>
+</html>

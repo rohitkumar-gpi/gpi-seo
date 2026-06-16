@@ -14,6 +14,7 @@ pages = {
     "Content & SEO": [
         st.Page("ai_detector.py", title="Ultimate Content Auditor", icon="🎯"),
         st.Page("schema_generator.py", title="Smart Schema Generator", icon="🏗️"),
+        st.Page("compliance_auditor.py", title="SEBI Compliance Scanner", icon="🛡️"), 
     ],
     "Fixed Income Tools": [
         st.Page("bond-calculator.py", title="Bond Yield Calculator", icon="📈"),

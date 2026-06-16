@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoldenPi Compliance Hub | OBPP Copywriting Guide</title>
+  <meta name="description" content="Interactive copywriting tool for GoldenPi under the latest OBPP & Stock Exchange circulars. Check ad copy in real-time, browse allowed terms, and copy mandatory disclaimers.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Premium Header -->
+  <header>
+    <div class="logo">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: hsl(263, 70%, 55%);">
+        <polygon points="5 3 19 12 5 21 5 3"></polygon>
+      </svg>
+      GoldenPi Compliance Hub
+    </div>
+    <nav class="nav-links">
+      <a href="#dashboard" class="active">Vocabulary</a>
+      <a href="#disclaimers">Legal Disclaimers</a>
+      <a href="#examples">Examples</a>
+      <a href="blog-compliance-checker.html" style="background: hsla(263,70%,50%,0.2); border: 1px solid hsla(263,70%,50%,0.35); color: hsl(263,80%,80%);">📄 Blog Checker</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="hero-tag">Writer's Companion</div>
+      <h1>Compliant Copy, Made Instant.</h1>
+      <p>Ensure your ad copy, social creatives, and emails fully align with the latest OBPP Stock Exchange & SEBI circulars. Track allowed, banned, and grey terms below.</p>
+    </section>
+
+    <!-- Main Grid (Dashboard & Checker) -->
+    <section id="dashboard" class="dashboard-grid">
+      
+      <!-- Left Column: Search & Vocabulary database -->
+      <div class="card">
+        <div class="card-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--text-secondary);">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+          </svg>
+          Compliance Catalog
+        </div>
+        
+        <!-- Search and Filter actions -->
+        <div class="filter-bar">
+          <div class="search-input-wrapper">
+            <svg class="search-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="searchBar" class="search-input" placeholder="Search words or phrases... (e.g. returns, yield)">
+          </div>
+          
+          <div class="tabs-filters">
+            <button class="filter-btn active" data-status="all">All</button>
+            <button class="filter-btn" data-status="allowed">Allowed</button>
+            <button class="filter-btn" data-status="prohibited">Prohibited</button>
+            <button class="filter-btn" data-status="grey">Grey Area</button>
+          </div>
+        </div>
+
+        <!-- Dynamic list rendering -->
+        <div id="vocabList" class="vocab-list">
+          <!-- Populated dynamically by script.js -->
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive Real-time Copywriter Checker -->
+      <div class="card checker-box">
+        <div class="card-title">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: hsl(263, 70%, 55%);">
+            <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+          Live Copy Checker
+        </div>
+        
+        <div class="checker-container">
+          <p class="mb-2" style="font-size: 0.9rem; color: var(--text-secondary);">Paste your draft ad copy, tweet, or newsletter draft below. The system checks for banned urgency phrases, prohibited subjective descriptors, and triggers for legal disclaimers.</p>
+          
+          <div class="textarea-wrapper">
+            <textarea id="draftText" placeholder="Example: Get high yields on bonds! Only 12 units left, lock in before midnight to get 10% returns..."></textarea>
+          </div>
+          
+          <!-- Flagged Issues -->
+          <div id="checkerStatus" class="checker-status status-clean">
+            <!-- Active State Message -->
+          </div>
+          
+          <div id="issuesList" class="issues-list">
+            <!-- List of flagged issues will appear here -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- Disclaimers Section -->
+    <section id="disclaimers" class="disclaimers-section">
+      <h2 class="mb-2" style="font-family: 'Outfit', sans-serif; font-size: 2rem;">Mandatory Disclaimers</h2>
+      <p class="mb-3" style="color: var(--text-secondary); max-width: 800px;">When your copy mentions fixed return ranges, variable tenures, or combines multiple third-party financial instruments, you must display these exact text blocks. Click to copy directly.</p>
+      
+      <div id="disclaimerDeck" class="disclaimer-grid">
+        <!-- Rendered by script.js -->
+      </div>
+    </section>
+
+    <!-- Before & After Comparison Cards -->
+    <section id="examples" class="comparison-section">
+      <h2 class="mb-2" style="font-family: 'Outfit', sans-serif; font-size: 2rem;">Writing Examples: Before & After</h2>
+      <p class="mb-3" style="color: var(--text-secondary); max-width: 800px;">See how forbidden, subjective copywriting can be rewritten into factual, compliant text that sails through stock exchange audits.</p>
+      
+      <div class="comparison-grid">
+        <!-- Card 1 -->
+        <div class="comparison-card">
+          <div class="comp-header incorrect">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            Prohibited Copy
+          </div>
+          <div class="comp-body">
+            "Only a few units left! Lock in 10.5% fixed returns before midnight to book this amazing yield!"
+          </div>
+          <div class="comp-explanation">
+            <strong>Mistakes:</strong> Uses urgency traps ("Units left", "lock in", "before midnight") which are banned. Uses the general term "yield" subjectively.
+          </div>
+        </div>
+        
+        <div class="comparison-card">
+          <div class="comp-header correct">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Compliant Alternative
+          </div>
+          <div class="comp-body">
+            "Explore bonds offering 9.5%–10.5%* p.a. fixed returns. For detailed calculation of YTM, please visit goldenpi.com. <em>[Includes Disclaimer 1]</em>"
+          </div>
+          <div class="comp-explanation">
+            <strong>Correction:</strong> Presents returns neutrally as a range, removes urgency pressure, and links the mandatory Fixed Returns Disclaimer.
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="comparison-card">
+          <div class="comp-header incorrect">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            Prohibited Copy
+          </div>
+          <div class="comp-body">
+            "Earn passive income from Navi Bonds to fund your next dream Maldives vacation!"
+          </div>
+          <div class="comp-explanation">
+            <strong>Mistakes:</strong> Links bond returns to meeting a specific lifestyle/spending goal, which implies risk-free outcome guarantees.
+          </div>
+        </div>
+        
+        <div class="comparison-card">
+          <div class="comp-header correct">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Compliant Alternative
+          </div>
+          <div class="comp-body">
+            "Bonds are designed to provide passive income* through scheduled cash flows, helping to manage portfolio volatility. <em>[Includes Disclaimer 1]</em>"
+          </div>
+          <div class="comp-explanation">
+            <strong>Correction:</strong> Describes the generic nature of passive income and volatility cushioning without linking to lifestyle outcomes.
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="comparison-card">
+          <div class="comp-header incorrect">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="15" y1="9" x2="9" y2="15"></line>
+              <line x1="9" y1="9" x2="15" y2="15"></line>
+            </svg>
+            Prohibited Copy
+          </div>
+          <div class="comp-body">
+            "Why invest in FDs at 7% when you can get 10.5% on GoldenPi Corporate Bonds?"
+          </div>
+          <div class="comp-explanation">
+            <strong>Mistakes:</strong> Direct comparison designed to demean or steer users away from other asset classes is banned.
+          </div>
+        </div>
+        
+        <div class="comparison-card">
+          <div class="comp-header correct">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 4px;">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            Compliant Alternative
+          </div>
+          <div class="comp-body">
+            "Understand the differences between Fixed Deposits (capital-protected bank accounts) and Corporate Bonds (market-linked debt instruments with credit ratings) to diversify your portfolio."
+          </div>
+          <div class="comp-explanation">
+            <strong>Correction:</strong> Factual characteristic comparison of risk profiles without telling the user to replace one with another.
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <p>&copy; 2026 GoldenPi. All rights reserved. For internal compliance and copywriting reference only.</p>
+    <p style="margin-top: 0.5rem; font-size: 0.8rem;">Adherence is mandatory under NSE/BSE & SEBI Online Bond Platform circulars.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
